@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050b16">
+  <meta name="description" content="JARVIS, tu asistente personal en español.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>JARVIS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050b16;--panel:#091729;--cyan:#39d9ff;--blue:#167bff;--muted:#8ca9c5;--line:#17466b}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 20%,#0b2b4a 0,#071426 38%,#030711 78%);color:#eaf8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh}
+    .app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 18px calc(18px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 10px}
+    .brand{font-weight:800;letter-spacing:.22em;font-size:19px}.brand span{color:var(--cyan)}
+    .status{font-size:11px;color:#8cecff;letter-spacing:.12em;border:1px solid #1b6a8b;border-radius:20px;padding:7px 10px;background:#06233a}
+    .sub{color:var(--muted);font-size:11px;letter-spacing:.16em;margin:2px 0 16px}
+    .reactor-wrap{display:grid;place-items:center;padding:14px 0 22px}
+    .reactor{width:min(65vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#0c4770 0 13%,#0a2845 14% 30%,#06182b 31% 48%,transparent 49%);filter:drop-shadow(0 0 22px #087ecb)}
+    .reactor:before,.reactor:after{content:"";position:absolute;inset:5%;border-radius:50%;border:2px solid #25cfff88;box-shadow:inset 0 0 22px #00bfff33,0 0 22px #00aaff55}
+    .reactor:after{inset:15%;border:1px dashed #5ce5ff99;animation:spin 24s linear infinite}
+    .core{width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#70edff 18%,#0795ff 48%,#064071 72%);box-shadow:0 0 18px #3de4ff,0 0 55px #008cff;animation:pulse 3s ease-in-out infinite}
+    .ring{position:absolute;inset:0;border-radius:50%;border:1px solid transparent;border-top-color:#56eaff;border-bottom-color:#197bff;animation:spin 12s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}} @keyframes pulse{50%{transform:scale(1.13);box-shadow:0 0 28px #3de4ff,0 0 75px #008cff}}
+    .greeting{text-align:center;margin:0 0 20px}.greeting h1{font-size:25px;margin:0 0 6px;letter-spacing:.04em}.greeting p{color:var(--muted);font-size:14px;margin:0}
+    .panel{border:1px solid #15517a;background:linear-gradient(145deg,#0a1c30dd,#06101fef);border-radius:18px;padding:14px;box-shadow:0 10px 40px #0006}
+    .panel-title{font-size:11px;letter-spacing:.16em;color:#72dfff;margin:0 0 10px}
+    #messages{height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 1px 10px}
+    .msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+    .bot{align-self:flex-start;background:#0b2942;border:1px solid #15547b}.user{align-self:flex-end;background:#063d66;border:1px solid #1684c4}
+    .composer{display:flex;gap:8px;margin-top:10px}
+    input{min-width:0;flex:1;background:#030d19;border:1px solid #1b5277;border-radius:12px;padding:13px;color:white;font-size:16px;outline:none}
+    button{border:1px solid #258dc4;background:linear-gradient(135deg,#0b6ca7,#06416e);color:white;border-radius:12px;padding:0 15px;font-weight:700;font-size:14px}
+    button:active{transform:scale(.97)} button.secondary{background:#07192b;border-color:#1b5277}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+    .actions button{min-height:45px}
+    .note{font-size:11px;color:#7897b3;line-height:1.5;margin:13px 3px 0}
+    footer{text-align:center;color:#476782;font-size:10px;letter-spacing:.13em;padding:22px 0 4px}
+    @media(min-width:600px){.app{padding-left:28px;padding-right:28px}.reactor{width:245px}#messages{height:260px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><div class="brand">JAR<span>V</span>IS</div><div class="status" id="status">● SISTEMA EN LÍNEA</div></header>
+    <div class="sub">ASISTENTE PERSONAL · EDICIÓN EXPERIMENTAL</div>
+    <section class="reactor-wrap" aria-label="Núcleo holográfico de JARVIS">
+      <div class="reactor"><div class="ring"></div><div class="core"></div></div>
+    </section>
+    <section class="greeting"><h1>Buenas. Soy JARVIS.</h1><p>¿En qué puedo ayudarte hoy?</p></section>
+    <section class="panel">
+      <p class="panel-title">◈ CANAL DE COMUNICACIÓN</p>
+      <div id="messages" aria-live="polite">
+        <div class="msg bot">Sistemas inicializados. Estoy listo para ayudarte. Esta primera versión funciona en modo demostración.</div>
+      </div>
+      <form class="composer" id="chatForm">
+        <input id="prompt" autocomplete="off" placeholder="Escribe un mensaje..." aria-label="Escribe un mensaje">
+        <button type="submit">Enviar</button>
+      </form>
+      <div class="actions">
+        <button type="button" id="mic" class="secondary">🎙 Hablar</button>
+        <button type="button" id="speak" class="secondary">🔊 Repetir respuesta</button>
+      </div>
+      <p class="note" id="voiceNote">La voz utiliza las funciones disponibles en Safari. El reconocimiento de voz puede no estar disponible en todas las versiones de iOS.</p>
+    </section>
+    <p class="note">Privacidad: en esta demo, los mensajes se procesan en el propio navegador. No se envían a un servidor de IA.</p>
+    <footer>J.A.R.V.I.S. · INTERFAZ PERSONAL</footer>
+  </main>
+<script>
+  const messages = document.getElementById('messages');
+  const input = document.getElementById('prompt');
+  const statusEl = document.getElementById('status');
+  let lastReply = 'Estoy listo para ayudarte. ¿Qué necesitas?';
+
+  function addMessage(text, who) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + who;
+    el.textContent = text;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  function replyFor(text) {
+    const t = text.toLowerCase();
+    if (t.includes('hora') || t.includes('fecha')) return 'Puedo ayudarte con fechas y organización. En una próxima versión podré consultar servicios externos.';
+    if (t.includes('quién eres') || t.includes('quien eres')) return 'Soy JARVIS, tu asistente personal. Esta es mi primera versión experimental.';
+    if (t.includes('ayuda')) return 'Por supuesto. Puedes escribirme o probar el botón Hablar. Más adelante conectaremos un modelo de IA real.';
+    if (t.includes('openjarvis')) return 'OpenJarvis será una posible conexión para mi motor de IA. Para ejecutarlo necesitaremos un servidor compatible; no se instala directamente en iPhone con un comando bash.';
+    return 'He recibido tu mensaje: "' + text + '". En esta versión estoy en modo demostración; para responder con inteligencia artificial real tendremos que conectar un servicio de IA mediante un servidor seguro.';
+  }
+  function speak(text) {
+    if (!('speechSynthesis' in window)) { statusEl.textContent = 'VOZ NO DISPONIBLE'; return; }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'es-ES'; utter.rate = 0.92; utter.pitch = 0.82;
+    const voices = window.speechSynthesis.getVoices();
+    const spanish = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+    if (spanish) utter.voice = spanish;
+    window.speechSynthesis.speak(utter);
+  }
+  document.getElementById('chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, 'user'); input.value = '';
+    lastReply = replyFor(text);
+    setTimeout(() => { addMessage(lastReply, 'bot'); speak(lastReply); }, 350);
+  });
+  document.getElementById('speak').addEventListener('click', () => speak(lastReply));
+  document.getElementById('mic').addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      addMessage('El reconocimiento de voz no está disponible en este Safari. Puedes escribir tus mensajes o usar el dictado del teclado del iPhone.', 'bot');
+      return;
+    }
+    const recognition = new SR();
+    recognition.lang = 'es-ES'; recognition.interimResults = false; recognition.maxAlternatives = 1;
+    statusEl.textContent = '● ESCUCHANDO';
+    recognition.onresult = e => { input.value = e.results[0][0].transcript; document.getElementById('chatForm').requestSubmit(); };
+    recognition.onerror = () => { statusEl.textContent = '● SISTEMA EN LÍNEA'; addMessage('No he podido acceder al micrófono. Comprueba los permisos de Safari.', 'bot'); };
+    recognition.onend = () => { statusEl.textContent = '● SISTEMA EN LÍNEA'; };
+    try { recognition.start(); } catch (_) { statusEl.textContent = '● SISTEMA EN LÍNEA'; }
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
